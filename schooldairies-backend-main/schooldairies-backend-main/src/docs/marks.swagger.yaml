@@ -1,0 +1,152 @@
+components:
+  schemas:
+    AddMarksRequest:
+      type: object
+      required: [marks]
+      properties:
+        marks:
+          type: array
+          items:
+            type: object
+            required: [studentId, assignmentName, marksObtained]
+            properties:
+              studentId:
+                type: string
+                description: Student Profile ObjectId
+                example: "665a1b2c3d4e5f6789012345"
+              assignmentName:
+                type: string
+                example: "Assignment 1"
+              marksObtained:
+                type: number
+                minimum: 0
+                example: 18
+
+paths:
+  /api/marks/student:
+    get:
+      tags: [Marks]
+      summary: Get Marks for Logged-in Student
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Student marks
+
+  /api/marks/stmarks/{studentId}:
+    get:
+      tags: [Marks]
+      summary: Get Student Marks (Admin)
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: studentId
+          in: path
+          required: true
+          schema: { type: string }
+          example: "665a1b2c3d4e5f6789012345"
+      responses:
+        "200":
+          description: Student marks for admin
+
+  /api/marks/slot/{timetableSlotId}:
+    get:
+      tags: [Marks]
+      summary: Get All Marks for Timetable Slot
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: timetableSlotId
+          in: path
+          required: true
+          schema: { type: string }
+          example: "665a1b2c3d4e5f6789012345"
+      responses:
+        "200":
+          description: Marks for slot
+
+  /api/marks/{timetableSlotId}:
+    post:
+      tags: [Marks]
+      summary: Add or Update Marks for Students
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: timetableSlotId
+          in: path
+          required: true
+          schema: { type: string }
+          example: "665a1b2c3d4e5f6789012345"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddMarksRequest"
+      responses:
+        "200":
+          description: Marks saved
+
+  /api/marks/{studentId}/{timetableSlotId}:
+    get:
+      tags: [Marks]
+      summary: Get Marks for Student in Slot
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: studentId
+          in: path
+          required: true
+          schema: { type: string }
+          example: "665a1b2c3d4e5f6789012345"
+        - name: timetableSlotId
+          in: path
+          required: true
+          schema: { type: string }
+          example: "665a1b2c3d4e5f6789012346"
+      responses:
+        "200":
+          description: Marks for student in slot
+
+  /api/marks/{studentID}:
+    patch:
+      tags: [Marks]
+      summary: Update Mark (Admin)
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: studentID
+          in: path
+          required: true
+          schema: { type: string }
+          example: "665a1b2c3d4e5f6789012345"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: object
+                  required: [assignmentName, marks]
+                  properties:
+                    assignmentName:
+                      type: string
+                      example: "Assignment 1"
+                    marks:
+                      type: number
+                      example: 19
+      responses:
+        "200":
+          description: Mark updated
+
+  /api/marks/{id}:
+    delete:
+      tags: [Marks]
+      summary: Delete Marks Record
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+          example: "665a1b2c3d4e5f6789012345"
+      responses:
+        "200":
+          description: Marks deleted

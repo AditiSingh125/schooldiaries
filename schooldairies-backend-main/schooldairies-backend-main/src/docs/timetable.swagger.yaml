@@ -1,0 +1,169 @@
+components:
+  schemas:
+    TimetableSlotResponse:
+      type: object
+      properties:
+        _id:
+          type: string
+          example: "665a1b2c3d4e5f6789012348"
+        schoolId:
+          type: string
+          example: "665a1b2c3d4e5f6789012340"
+        collegeId:
+          type: string
+          example: "665a1b2c3d4e5f6789012341"
+        course:
+          type: object
+          properties:
+            _id: { type: string, example: "665a1b2c3d4e5f6789012342" }
+            courseName: { type: string, example: "Computer Science" }
+            courseCode: { type: string, example: "CS" }
+        assignedTeacherId:
+          type: object
+          properties:
+            _id: { type: string, example: "665a1b2c3d4e5f6789012347" }
+            name: { type: string, example: "Dr. Ananya Mehta" }
+            employeeCode: { type: string, example: "EMP123" }
+        academicYear:
+          type: string
+          example: "2025-2026"
+        subjectCode:
+          type: string
+          example: "CS-301"
+        subjectName:
+          type: string
+          example: "Database Management Systems"
+        className:
+          type: string
+          example: "B.Tech CSE"
+        section:
+          type: string
+          example: "D"
+        semester:
+          type: integer
+          example: 3
+        classType:
+          type: string
+          example: "Lecture"
+        recurrenceType:
+          type: string
+          example: "Weekly"
+        dayOfWeek:
+          type: string
+          example: "Monday"
+        startTime:
+          type: string
+          example: "09:00"
+        endTime:
+          type: string
+          example: "10:00"
+        room:
+          type: string
+          example: "Room 101"
+        building:
+          type: string
+          example: "Admin Block"
+        durationMinutes:
+          type: integer
+          example: 60
+
+paths:
+  /api/timetables/me:
+    get:
+      tags: [Timetables]
+      summary: Get My Timetable (Student)
+      description: Returns the logged-in student's timetable based on their course, section, and semester from scheduled classes.
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Student timetable
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  results:
+                    type: integer
+                    example: 1
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/TimetableSlotResponse"
+
+  /api/timetables/student:
+    get:
+      tags: [Timetables]
+      summary: Get My Timetable (Student) Alternative Path
+      description: Returns the logged-in student's timetable based on their course, section, and semester from scheduled classes.
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Student timetable
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  results:
+                    type: integer
+                    example: 1
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/TimetableSlotResponse"
+
+  /api/timetables/faculty/me:
+    get:
+      tags: [Timetables]
+      summary: Get My Timetable/Sessions (Faculty)
+      description: Returns the logged-in faculty member's assigned timetable slots/sessions from scheduled classes.
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Faculty timetable
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  results:
+                    type: integer
+                    example: 1
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/TimetableSlotResponse"
+
+  /api/timetables/faculty:
+    get:
+      tags: [Timetables]
+      summary: Get My Timetable/Sessions (Faculty) Alternative Path
+      description: Returns the logged-in faculty member's assigned timetable slots/sessions from scheduled classes.
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Faculty timetable
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  results:
+                    type: integer
+                    example: 1
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/TimetableSlotResponse"

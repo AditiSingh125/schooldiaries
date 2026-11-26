@@ -1,0 +1,96 @@
+paths:
+  /api/notifications/register-token:
+    post:
+      summary: Register device FCM token
+      tags:
+        - Notification
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - token
+              properties:
+                token:
+                  type: string
+                deviceType:
+                  type: string
+                  example: web
+      responses:
+        200:
+          description: Token registered successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: Token registered successfully
+                  data:
+                    type: object
+        400:
+          description: Validation error
+        401:
+          description: Access denied or invalid token
+        500:
+          description: Internal server error
+
+  /api/notifications/send:
+    post:
+      summary: Send push notification
+      tags:
+        - Notification
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - title
+                - body
+              properties:
+                title:
+                  type: string
+                body:
+                  type: string
+                token:
+                  type: string
+                userId:
+                  type: string
+                topic:
+                  type: string
+                data:
+                  type: object
+      responses:
+        200:
+          description: Notification sent successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: Notification sent successfully
+        400:
+          description: Validation error
+        401:
+          description: Access denied or invalid token
+        404:
+          description: No registered tokens found
+        500:
+          description: Failed to send notification

@@ -1,0 +1,79 @@
+{
+  "name": "schooldairies-backend",
+  "version": "1.0.0",
+  "description": "schooldairies — Enterprise Multi-Tenant School ERP SaaS Platform API",
+  "main": "dist/src/index.js",
+  "directories": {
+    "lib": "lib"
+  },
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc && node dist/scripts/copy-docs.js",
+    "start": "node dist/src/index.js",
+    "seed": "node --import tsx scripts/seed.ts",
+    "test:api": "node --import tsx scripts/api-health-test.ts",
+    "audit:deps": "npm audit --audit-level=moderate"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://gitlab.com/schooldairies/schooldairies-backend.git"
+  },
+  "keywords": [
+    "schooldairies",
+    "school-erp",
+    "saas",
+    "multi-tenant",
+    "education"
+  ],
+  "author": "schooldairies Engineering",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://gitlab.com/schooldairies/schooldairies-backend/issues"
+  },
+  "homepage": "https://gitlab.com/schooldairies/schooldairies-backend#readme",
+  "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
+    "@types/cors": "^2.8.19",
+    "@types/express-rate-limit": "^5.1.3",
+    "@types/multer": "^2.1.0",
+    "@types/node": "^25.9.3",
+    "@types/nodemailer": "^8.0.1",
+    "@types/swagger-ui-express": "^4.1.8",
+    "@types/yamljs": "^0.2.34",
+    "dotenv": "^17.4.2",
+    "ts-node": "^10.9.2",
+    "tsx": "^4.22.4",
+    "typescript": "^6.0.3"
+  },
+  "dependencies": {
+    "@scalar/express-api-reference": "^0.10.4",
+    "@types/dotenv": "^6.1.1",
+    "@types/ejs": "^3.1.5",
+    "@types/express": "^5.0.6",
+    "@types/joi": "^17.2.2",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/mongoose": "^5.11.96",
+    "@types/nodemon": "^1.19.6",
+    "@types/web-push": "^3.6.4",
+    "bcrypt": "^6.0.0",
+    "bullmq": "^5.81.2",
+    "cloudinary": "^2.10.0",
+    "cors": "^2.8.6",
+    "ejs": "^6.0.1",
+    "exceljs": "^4.4.0",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.2.1",
+    "firebase-admin": "^14.1.0",
+    "helmet": "^8.1.0",
+    "joi": "^18.2.3",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.7.0",
+    "multer": "^2.2.0",
+    "nodemailer": "^9.0.3",
+    "nodemon": "^3.1.14",
+    "swagger-ui-express": "^5.0.1",
+    "web-push": "^3.6.7",
+    "yamljs": "^0.3.0"
+  }
+}

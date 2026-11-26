@@ -1,0 +1,283 @@
+components:
+  schemas:
+    ExamSubjectScheduleInput:
+      type: object
+      required: [subjectCode, subjectName, examDate, startTime, endTime, durationMinutes, maxMarks, passingMarks, teacherId]
+      properties:
+        subjectCode:
+          type: string
+          example: "CS-101"
+        subjectName:
+          type: string
+          example: "Introduction to Computer Science"
+        examDate:
+          type: string
+          format: date-time
+          example: "2026-07-15T09:00:00.000Z"
+        startTime:
+          type: string
+          example: "09:00"
+        endTime:
+          type: string
+          example: "12:00"
+        durationMinutes:
+          type: number
+          example: 180
+        maxMarks:
+          type: number
+          example: 100
+        passingMarks:
+          type: number
+          example: 40
+        room:
+          type: string
+          example: "Lab 3"
+        invigilatorId:
+          type: string
+          example: "665a1b2c3d4e5f6789012345"
+        invigilatorName:
+          type: string
+          example: "Dr. Smith"
+        teacherId:
+          type: string
+          example: "665a1b2c3d4e5f6789012346"
+        teacherName:
+          type: string
+          example: "Prof. Jones"
+
+    CreateExaminationRequest:
+      type: object
+      required: [examName, examType, course, courseName, academicYear]
+      properties:
+        examName:
+          type: string
+          example: "Spring 2026 Semester Exams"
+        examType:
+          type: string
+          enum: ["Unit Test", "Mid Term", "Final Term", "Practical", "Viva", "Assignment", "Internal Assessment", "Supplementary"]
+          example: "Final Term"
+        course:
+          type: string
+          description: Course ObjectId
+          example: "665a1b2c3d4e5f6789012347"
+        courseName:
+          type: string
+          example: "B.Tech Computer Science"
+        className:
+          type: string
+          example: "B.Tech CSE"
+        section:
+          type: string
+          example: "A"
+        semester:
+          type: number
+          example: 2
+        academicYear:
+          type: string
+          example: "2025-2026"
+        evaluationMode:
+          type: string
+          enum: ["Marks", "Grade", "CGPA"]
+          example: "Marks"
+        examSubjects:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExamSubjectScheduleInput"
+        remarks:
+          type: string
+          example: "Final theory examinations"
+
+    EnterStudentMark:
+      type: object
+      required: [studentId]
+      properties:
+        studentId:
+          type: string
+          example: "665a1b2c3d4e5f6789012348"
+        marksObtained:
+          type: number
+          example: 85
+        resultStatus:
+          type: string
+          enum: ["Pass", "Fail", "Absent", "Withheld"]
+          example: "Pass"
+        remarks:
+          type: string
+          example: "Excellent performance"
+
+    EnterMarksRequest:
+      type: object
+      required: [examinationId, subjectCode, marks]
+      properties:
+        examinationId:
+          type: string
+          example: "665a1b2c3d4e5f6789012349"
+        subjectCode:
+          type: string
+          example: "CS-101"
+        marks:
+          type: array
+          items:
+            $ref: "#/components/schemas/EnterStudentMark"
+
+paths:
+  /api/examinations:
+    post:
+      tags: [Examinations]
+      summary: Schedule a new examination (College Admin)
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateExaminationRequest"
+      responses:
+        "201":
+          description: Examination scheduled successfully
+        "400":
+          description: Invalid request parameters or course/teacher not found
+        "403":
+          description: Forbidden - College Admin access required
+
+    get:
+      tags: [Examinations]
+      summary: Get all examinations
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: course
+          in: query
+          required: false
+          schema: { type: string }
+        - name: semester
+          in: query
+          required: false
+          schema: { type: number }
+        - name: academicYear
+          in: query
+          required: false
+          schema: { type: string }
+        - name: status
+          in: query
+          required: false
+          schema: { type: string }
+      responses:
+        "200":
+          description: List of scheduled examinations
+
+  /api/examinations/{id}:
+    get:
+      tags: [Examinations]
+      summary: Get details of a single examination
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Examination details
+        "404":
+          description: Examination not found
+
+    patch:
+      tags: [Examinations]
+      summary: Update examination schedule details (College Admin)
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                examName: { type: string }
+                examType: { type: string }
+                examSubjects:
+                  type: array
+                  items:
+                    $ref: "#/components/schemas/ExamSubjectScheduleInput"
+                status: { type: string }
+                remarks: { type: string }
+      responses:
+        "200":
+          description: Examination updated successfully
+        "403":
+          description: Forbidden - College Admin access required
+
+    delete:
+      tags: [Examinations]
+      summary: Delete scheduled examination (College Admin)
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Examination deleted successfully
+        "403":
+          description: Forbidden - College Admin access required
+
+  /api/exam-results/enter-marks:
+    post:
+      tags: [Exam Results]
+      summary: Enter student marks for a subject (Faculty/Teacher)
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EnterMarksRequest"
+      responses:
+        "200":
+          description: Marks entered and graded successfully
+        "400":
+          description: Cannot enter marks before exam date, or subject not scheduled
+        "403":
+          description: Forbidden - Only the assigned teacher/faculty can enter marks
+
+  /api/exam-results/my-results:
+    get:
+      tags: [Exam Results]
+      summary: View exam details and marks (Student)
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Array of student's exam results featuring exam date, max marks, passing marks, obtained marks, and grade.
+
+  /api/exam-results/examination/{examinationId}:
+    get:
+      tags: [Exam Results]
+      summary: Get all exam results for a scheduled examination (Admin/Faculty)
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: examinationId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: List of student results for the examination
+
+  /api/exam-results/student/{studentId}:
+    get:
+      tags: [Exam Results]
+      summary: Get all exam results for a specific student (Admin/Faculty)
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: studentId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: List of student results

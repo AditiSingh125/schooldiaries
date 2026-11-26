@@ -1,0 +1,54 @@
+paths:
+  /api/parents/my-child:
+    get:
+      tags: [Parents]
+      summary: Get student profile of the child (Parent only)
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Child's student profile details
+
+  /api/parents/my-child/attendance-summary:
+    get:
+      tags: [Parents]
+      summary: Get attendance summary statistics of the child (Parent only)
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Summary stats of the child's attendance
+
+  /api/parents/my-child/attendance-all:
+    get:
+      tags: [Parents]
+      summary: Get all detailed attendance records of the child (Parent only)
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: List of child's attendance instances
+
+  /api/parents/my-child/fees:
+    get:
+      tags: [Parents]
+      summary: Get fee details, due amounts, and payment history of the child (Parent only)
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Due and paid fee details of the child
+
+  /api/parents/my-child/timetable:
+    get:
+      tags: [Parents]
+      summary: Get timetable schedule of the child (Parent only)
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Child's class/subject timetable slots
+
+  /api/parents/my-child/results:
+    get:
+      tags: [Parents]
+      summary: Get examination results of the child (Parent only)
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Examination marks and grades for the child

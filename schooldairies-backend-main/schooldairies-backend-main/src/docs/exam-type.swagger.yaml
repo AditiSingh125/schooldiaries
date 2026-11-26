@@ -1,0 +1,76 @@
+components:
+  schemas:
+    ExamTypeItem:
+      type: object
+      required: [key, value, minMarks]
+      properties:
+        key:
+          type: string
+          example: "Assignment 1"
+        value:
+          type: number
+          minimum: 1
+          example: 20
+        minMarks:
+          type: number
+          minimum: 0
+          example: 8
+
+paths:
+  /api/exam-types:
+    get:
+      tags: [Exam Types]
+      summary: Get Exam Type / Marks Fields
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Exam type configuration
+    post:
+      tags: [Exam Types]
+      summary: Add Exam Type / Marks Fields
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: "#/components/schemas/ExamTypeItem"
+            example:
+              - key: "Assignment 1"
+                value: 20
+                minMarks: 8
+              - key: "Mid Term"
+                value: 30
+                minMarks: 12
+      responses:
+        "201":
+          description: Exam types added
+
+  /api/exam-types/{id}:
+    patch:
+      tags: [Exam Types]
+      summary: Update Exam Type / Marks Fields
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+          example: "665a1b2c3d4e5f6789012345"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: array
+                  items:
+                    $ref: "#/components/schemas/ExamTypeItem"
+      responses:
+        "200":
+          description: Exam types updated

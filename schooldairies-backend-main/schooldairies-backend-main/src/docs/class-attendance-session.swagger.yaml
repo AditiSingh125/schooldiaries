@@ -1,0 +1,415 @@
+components:
+  schemas:
+    StudentAttendanceInput:
+      type: object
+      required: [studentId, status]
+      properties:
+        studentId:
+          type: string
+          description: Student ObjectId
+          example: "665a1b2c3d4e5f6789012345"
+        status:
+          type: string
+          enum: [Present, Absent, Leave]
+          example: "Present"
+
+    CreateAttendanceSessionRequest:
+      type: object
+      required: [classId, date]
+      properties:
+        classId:
+          type: string
+          description: Class ObjectId
+          example: "665a1b2c3d4e5f6789012348"
+        date:
+          type: string
+          format: date
+          example: "2026-07-03"
+        startTime:
+          type: string
+          example: "09:00"
+        endTime:
+          type: string
+          example: "10:00"
+        sessionStatus:
+          type: string
+          enum: [Draft, Finalized]
+          default: Draft
+          example: "Draft"
+        remarks:
+          type: string
+          example: "Morning session"
+        attendanceData:
+          type: array
+          items:
+            $ref: "#/components/schemas/StudentAttendanceInput"
+
+    UpdateAttendanceSessionRequest:
+      type: object
+      properties:
+        sessionStatus:
+          type: string
+          enum: [Draft, Finalized]
+          example: "Finalized"
+        isLocked:
+          type: boolean
+          example: false
+        remarks:
+          type: string
+          example: "Updated session remarks"
+        attendanceData:
+          type: array
+          items:
+            $ref: "#/components/schemas/StudentAttendanceInput"
+
+    ClassAttendanceSessionResponse:
+      type: object
+      properties:
+        _id:
+          type: string
+          example: "665a1b2c3d4e5f6789012349"
+        schoolId:
+          type: string
+          example: "665a1b2c3d4e5f6789012340"
+        schoolKey:
+          type: string
+          example: "SCH001"
+        collegeId:
+          type: string
+          example: "665a1b2c3d4e5f6789012341"
+        collegeKey:
+          type: string
+          example: "COL001"
+        classId:
+          type: string
+          example: "665a1b2c3d4e5f6789012348"
+        course:
+          type: string
+          example: "665a1b2c3d4e5f6789012342"
+        courseName:
+          type: string
+          example: "Computer Science"
+        subjectCode:
+          type: string
+          example: "CS-301"
+        subjectName:
+          type: string
+          example: "Database Management Systems"
+        className:
+          type: string
+          example: "B.Tech CSE"
+        section:
+          type: string
+          example: "A"
+        semester:
+          type: integer
+          example: 3
+        academicYear:
+          type: string
+          example: "2025-2026"
+        date:
+          type: string
+          format: date-time
+          example: "2026-07-03T00:00:00.000Z"
+        dayOfWeek:
+          type: string
+          example: "Friday"
+        startTime:
+          type: string
+          example: "09:00"
+        endTime:
+          type: string
+          example: "10:00"
+        totalStudents:
+          type: integer
+          example: 40
+        presentCount:
+          type: integer
+          example: 35
+        absentCount:
+          type: integer
+          example: 4
+        leaveCount:
+          type: integer
+          example: 1
+        attendancePercentage:
+          type: number
+          example: 87.5
+        sessionStatus:
+          type: string
+          example: "Draft"
+        markedBy:
+          type: string
+          example: "665a1b2c3d4e5f6789012344"
+        markedByName:
+          type: string
+          example: "john_doe"
+        markedAt:
+          type: string
+          format: date-time
+          example: "2026-07-03T17:10:00.000Z"
+        isLocked:
+          type: boolean
+          example: false
+        remarks:
+          type: string
+          example: "Morning session"
+        attendanceRecords:
+          type: array
+          items:
+            type: object
+            properties:
+              student:
+                type: string
+                example: "665a1b2c3d4e5f6789012345"
+              status:
+                type: string
+                enum: [Present, Absent, Leave]
+                example: "Present"
+
+paths:
+  /api/classes/attendance-sessions:
+    get:
+      tags: [Attendance Sessions]
+      summary: Get All Attendance Sessions
+      description: Returns a list of all class attendance sessions. If the logged-in user is a faculty member, it automatically filters and returns only the sessions for classes assigned to them.
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: classId
+          in: query
+          required: false
+          schema: { type: string }
+          description: Filter sessions by Class ObjectId. If faculty, this must be one of their assigned classes.
+          example: "665a1b2c3d4e5f6789012348"
+      responses:
+        "200":
+          description: List of class attendance sessions
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  results:
+                    type: integer
+                    example: 1
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ClassAttendanceSessionResponse"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+    post:
+      tags: [Attendance Sessions]
+      summary: Create Class Attendance Session
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAttendanceSessionRequest"
+      responses:
+        "201":
+          description: Attendance session created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Class attendance session created successfully"
+                  session:
+                    $ref: "#/components/schemas/ClassAttendanceSessionResponse"
+                  records:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        student: { type: string }
+                        classId: { type: string }
+                        classAttendanceSessionId: { type: string }
+                        date: { type: string }
+                        status: { type: string }
+                        college: { type: string }
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/classes/attendance-sessions/faculty-students:
+    get:
+      tags: [Attendance Sessions]
+      summary: Get Faculty's Assigned Students with details
+      description: Returns a list of all students assigned to the faculty member across all their classes, along with student ID, name, class details, and semester.
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: facultyId
+          in: query
+          required: false
+          schema: { type: string }
+          description: Filter students by Faculty ObjectId (Required only for centralAdmin/collegeAdmin users; faculty users are resolved automatically via session).
+          example: "665a1b2c3d4e5f6789012344"
+      responses:
+        "200":
+          description: List of assigned students
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  results:
+                    type: integer
+                    example: 2
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          example: "665a1b2c3d4e5f6789012345"
+                        name:
+                          type: string
+                          example: "John Doe"
+                        class:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              example: "665a1b2c3d4e5f6789012348"
+                            name:
+                              type: string
+                              example: "B.Tech CSE"
+                            section:
+                              type: string
+                              example: "A"
+                            subjectCode:
+                              type: string
+                              example: "CS-301"
+                            subjectName:
+                              type: string
+                              example: "DBMS"
+                        semester:
+                          type: integer
+                          example: 3
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+
+  /api/classes/attendance-sessions/{id}:
+    get:
+      tags: [Attendance Sessions]
+      summary: Get Attendance Session by ID (with student records)
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+          example: "665a1b2c3d4e5f6789012349"
+      responses:
+        "200":
+          description: Session details with student attendance records
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  session:
+                    $ref: "#/components/schemas/ClassAttendanceSessionResponse"
+                  records:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        _id: { type: string }
+                        student:
+                          type: object
+                          properties:
+                            _id: { type: string }
+                            name: { type: string }
+                            rollNumber: { type: string }
+                            studentCode: { type: string }
+                            email: { type: string }
+                        status: { type: string }
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    patch:
+      tags: [Attendance Sessions]
+      summary: Update Class Attendance Session
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+          example: "665a1b2c3d4e5f6789012349"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAttendanceSessionRequest"
+      responses:
+        "200":
+          description: Attendance session updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Attendance session updated successfully"
+                  data:
+                    $ref: "#/components/schemas/ClassAttendanceSessionResponse"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    delete:
+      tags: [Attendance Sessions]
+      summary: Delete Class Attendance Session
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+          example: "665a1b2c3d4e5f6789012349"
+      responses:
+        "200":
+          description: Session deleted
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"

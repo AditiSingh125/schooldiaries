@@ -1,0 +1,85 @@
+components:
+  schemas:
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: Operation successful
+        data:
+          type: object
+
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+          example: Something went wrong
+
+    RoleEnum:
+      type: string
+      enum: [centralAdmin, collegeAdmin, faculty, student]
+      example: collegeAdmin
+
+    EnrollmentStatusEnum:
+      type: string
+      enum: [active, inactive, suspended, graduated]
+      example: active
+
+    AttendanceStatusEnum:
+      type: string
+      enum: [Present, Absent]
+      example: Present
+
+    DayOfWeekEnum:
+      type: string
+      enum: [Monday, Tuesday, Wednesday, Thursday, Friday, Saturday]
+      example: Monday
+
+    NoticeTypeEnum:
+      type: string
+      enum: [event, workshop, conference, series, other]
+      example: event
+
+    OnboardingStatusEnum:
+      type: string
+      enum: [Pending, Ongoing, Completed, Rejected]
+      example: Pending
+
+    SchoolTypeEnum:
+      type: string
+      enum: [Private, Government, International]
+      example: Private
+
+    SubscriptionPlanEnum:
+      type: string
+      enum: [Starter, Growth, Enterprise]
+      example: Starter
+
+paths:
+  /api/health-check:
+    get:
+      tags:
+        - Health
+      summary: Health Check
+      description: Verify API router is running
+      responses:
+        "200":
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: schooldairies API is healthy

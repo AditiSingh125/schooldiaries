@@ -1,0 +1,81 @@
+image: node:22-alpine
+
+stages:
+  - install
+  - lint
+  - build
+  - test
+  - deploy
+
+variables:
+  NODE_ENV: "production"
+
+cache:
+  key:
+    files:
+      - package-lock.json
+  paths:
+    - node_modules/
+  policy: pull-push
+
+install-deps:
+  stage: install
+  script:
+    - npm ci --include=dev --prefer-offline
+  artifacts:
+    paths:
+      - node_modules/
+    expire_in: 1 hour
+
+lint:
+  stage: lint
+  needs:
+    - job: install-deps
+      artifacts: true
+  script:
+    - ./node_modules/.bin/tsc --noEmit
+  allow_failure: false
+
+build:
+  stage: build
+  needs:
+    - job: install-deps
+      artifacts: true
+    - job: lint
+  script:
+    - npm run build
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 1 day
+
+unit-test:
+  stage: test
+  needs: [build]
+  script:
+    - echo "No tests yet"
+    - exit 0
+  allow_failure: true
+
+deploy-staging:
+  stage: deploy
+  needs: [build]
+  environment:
+    name: staging
+    url: https://staging.schooldairies.in
+  only:
+    - develop
+  script:
+    - echo "Deploy to staging"
+
+deploy-production:
+  stage: deploy
+  needs: [build]
+  environment:
+    name: production
+    url: https://api.schooldairies.in
+  only:
+    - main
+  when: manual
+  script:
+    - echo "Deploy to production"

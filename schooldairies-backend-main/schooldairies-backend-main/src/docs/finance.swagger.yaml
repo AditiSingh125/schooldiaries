@@ -1,0 +1,251 @@
+paths:
+  /finance/dashboard:
+    get:
+      tags:
+        - Finance
+      summary: Retrieve college finance dashboard metrics
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Successful retrieval
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+
+  /finance/collect:
+    post:
+      tags:
+        - Finance
+      summary: Record/collect a student fee payment
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - studentId
+                - feeComponentName
+                - amount
+                - paymentMethod
+              properties:
+                studentId:
+                  type: string
+                feeComponentName:
+                  type: string
+                semester:
+                  type: number
+                amount:
+                  type: number
+                paymentMethod:
+                  type: string
+                  enum: [Cash, UPI, Bank Transfer, Cheque]
+                paymentDate:
+                  type: string
+                  format: date-time
+                remarks:
+                  type: string
+                paymentDetails:
+                  type: object
+                fine:
+                  type: number
+                discount:
+                  type: number
+                scholarship:
+                  type: number
+                waiver:
+                  type: number
+      responses:
+        '201':
+          description: Fee transaction created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+
+  /finance/transactions:
+    get:
+      tags:
+        - Finance
+      summary: Get paginated list of fee transactions
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: paymentMethod
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of transactions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+
+  /finance/transactions/{id}:
+    get:
+      tags:
+        - Finance
+      summary: Get single transaction details
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Transaction details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+
+  /finance/transactions/{id}/verify:
+    patch:
+      tags:
+        - Finance
+      summary: Verify or reject a transaction
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - status
+              properties:
+                status:
+                  type: string
+                  enum: [Paid, Rejected]
+                remarks:
+                  type: string
+      responses:
+        '200':
+          description: Verification complete
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+
+  /finance/student-fee/{id}/adjust:
+    post:
+      tags:
+        - Finance
+      summary: Adjust fine, waiver, discount, or scholarship for a student fee component
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - feeComponentName
+              properties:
+                feeComponentName:
+                  type: string
+                semester:
+                  type: number
+                fine:
+                  type: number
+                discount:
+                  type: number
+                scholarship:
+                  type: number
+                waiver:
+                  type: number
+      responses:
+        '200':
+          description: Adjustment applied successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+
+  /finance/reports:
+    get:
+      tags:
+        - Finance
+      summary: Retrieve collection analytics reports
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Report data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'

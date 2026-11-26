@@ -1,0 +1,193 @@
+paths:
+  /api/auth/register:
+    post:
+      tags:
+        - Auth
+      summary: Register User
+      description: Register a new user account on the schooldairies platform
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - email
+                - password
+              properties:
+                name:
+                  type: string
+                  example: "Deepak Jha"
+                email:
+                  type: string
+                  format: email
+                  example: "newuser@yopmail.com"
+                password:
+                  type: string
+                  format: password
+                  example: "Milkhi10282004"
+      responses:
+        "201":
+          description: User registered successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: User registered successfully
+                  email:
+                    type: string
+                    example: newuser@yopmail.com
+                  name:
+                    type: string
+                    example: Deepak Jha
+        "409":
+          description: Email already registered
+        "500":
+          description: Internal server error
+
+  /api/auth/login:
+    post:
+      tags:
+        - Auth
+      summary: Login User
+      description: Authenticate with email and password. Returns an schooldairies JWT access token.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: deepak.jha@yopmail.com
+                password:
+                  type: string
+                  format: password
+                  example: "9876543210"
+      responses:
+        "200":
+          description: User logged in successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: Login successful
+                  token:
+                    type: string
+                    example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+                  _id:
+                    type: string
+                    example: "665a1b2c3d4e5f6789012345"
+                  emailId:
+                    type: string
+                    example: deepak.jha@yopmail.com
+                  name:
+                    type: string
+                    example: Deepak Jha
+                  role:
+                    type: string
+                    example: centralAdmin
+                  status:
+                    type: boolean
+                    example: true
+                  createdAt:
+                    type: string
+                    format: date-time
+                  collegeId:
+                    type: string
+                    nullable: true
+                    example: null
+                  branchId:
+                    type: string
+                    nullable: true
+                    example: null
+        "400":
+          description: Validation error
+        "401":
+          description: Invalid email or password
+        "404":
+          description: User not registered
+        "403":
+          description: Account locked
+        "500":
+          description: Internal server error
+
+  /api/auth/change-password:
+    post:
+      tags:
+        - Auth
+      summary: Change User Password
+      description: Authenticated user can change their password using old password
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - oldPassword
+                - newPassword
+              properties:
+                oldPassword:
+                  type: string
+                  format: password
+                  example: "9876543210"
+                newPassword:
+                  type: string
+                  format: password
+                  example: "Milkhi10282004"
+      responses:
+        "201":
+          description: Password changed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: deepak.jha@yopmail.com your password has been changes successfully
+        "400":
+          description: Invalid request or new password cannot be same as old password
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: your new password and your password are same
+        "401":
+          description: Unauthorized
+        "403":
+          description: Invalid old password
+        "404":
+          description: User not found
+        "500":
+          description: Internal server error

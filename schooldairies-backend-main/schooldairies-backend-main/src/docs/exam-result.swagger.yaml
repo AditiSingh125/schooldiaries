@@ -1,0 +1,121 @@
+components:
+  schemas:
+    SubjectMark:
+      type: object
+      required: [subjectId, marksObtained]
+      properties:
+        subjectId:
+          type: string
+          example: "665a1b2c3d4e5f6789012347"
+        marksObtained:
+          type: number
+          example: 85
+        remarks:
+          type: string
+          example: "Good performance"
+
+    EnterMarksRequest:
+      type: object
+      required: [studentId, examinationId, marks]
+      properties:
+        studentId:
+          type: string
+          example: "665a1b2c3d4e5f6789012350"
+        examinationId:
+          type: string
+          example: "665a1b2c3d4e5f6789012355"
+        marks:
+          type: array
+          items:
+            $ref: "#/components/schemas/SubjectMark"
+
+    ExamResultResponse:
+      type: object
+      properties:
+        _id:
+          type: string
+          example: "665a1b2c3d4e5f6789012356"
+        studentId:
+          type: string
+          example: "665a1b2c3d4e5f6789012350"
+        examinationId:
+          type: string
+          example: "665a1b2c3d4e5f6789012355"
+        marks:
+          type: array
+          items:
+            $ref: "#/components/schemas/SubjectMark"
+        totalMarksObtained:
+          type: number
+          example: 85
+        percentage:
+          type: number
+          example: 85.0
+        grade:
+          type: string
+          example: "A"
+        status:
+          type: string
+          enum: ["Pass", "Fail", "Absent"]
+          example: "Pass"
+
+paths:
+  /api/exam-results/enter-marks:
+    post:
+      tags: [Exam Results]
+      summary: Enter/submit student marks for subjects (Faculty only)
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EnterMarksRequest"
+      responses:
+        "200":
+          description: Marks entered/updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean, example: true }
+                  data:
+                    $ref: "#/components/schemas/ExamResultResponse"
+
+  /api/exam-results/my-results:
+    get:
+      tags: [Exam Results]
+      summary: Get exam results of the logged-in student (Student only)
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: List of the student's exam results
+
+  /api/exam-results/examination/{examinationId}:
+    get:
+      tags: [Exam Results]
+      summary: Retrieve all student results for a specific examination (Faculty/Admin only)
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: examinationId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: List of results for the examination
+
+  /api/exam-results/student/{studentId}:
+    get:
+      tags: [Exam Results]
+      summary: Retrieve results for a specific student (Faculty/Admin only)
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: studentId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: List of results for the student

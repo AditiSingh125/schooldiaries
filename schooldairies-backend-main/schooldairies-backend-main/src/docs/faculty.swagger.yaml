@@ -1,0 +1,525 @@
+components:
+  schemas:
+    Qualification:
+      type: object
+      required: [level, degreeName, institution, yearOfCompletion]
+      properties:
+        level:
+          type: string
+          enum: ["PhD", "Post Graduate", "Under Graduate", "Diploma", "B.Ed"]
+          example: "PhD"
+        degreeName:
+          type: string
+          example: "Doctor of Philosophy"
+        specialization:
+          type: string
+          example: "Machine Learning"
+        institution:
+          type: string
+          example: "IISc Bengaluru"
+        university:
+          type: string
+          example: "IISc"
+        yearOfCompletion:
+          type: number
+          example: 2018
+        percentage:
+          type: number
+          example: 92
+        grade:
+          type: string
+          example: "A+"
+
+    AssignedSubject:
+      type: object
+      required: [course, courseName, subjectCode, subjectName, academicYear]
+      properties:
+        course:
+          type: string
+          example: "665a1b2c3d4e5f6789012345"
+        courseName:
+          type: string
+          example: "B.Tech Computer Science"
+        subjectCode:
+          type: string
+          example: "CS201"
+        subjectName:
+          type: string
+          example: "Data Structures"
+        semester:
+          type: integer
+          example: 3
+        className:
+          type: string
+          example: "10th Class"
+        section:
+          type: string
+          example: "A"
+        academicYear:
+          type: string
+          example: "2024-2028"
+        isClassTeacher:
+          type: boolean
+          example: false
+        assignedAt:
+          type: string
+          format: date-time
+
+    Experience:
+      type: object
+      required: [organizationName, designation, fromDate]
+      properties:
+        organizationName:
+          type: string
+          example: "Tech University"
+        designation:
+          type: string
+          example: "Assistant Professor"
+        fromDate:
+          type: string
+          format: date
+          example: "2018-08-01"
+        toDate:
+          type: string
+          format: date
+          example: "2022-06-30"
+        isCurrent:
+          type: boolean
+          example: false
+        description:
+          type: string
+          example: "Taught CS subjects and guided research projects."
+
+    FacultyDocument:
+      type: object
+      required: [type, url]
+      properties:
+        type:
+          type: string
+          example: "Degree Certificate"
+        url:
+          type: string
+          example: "https://cloudinary.com/doc.pdf"
+        verified:
+          type: boolean
+          example: true
+
+    CreateFacultyRequest:
+      type: object
+      required:
+        - username
+        - email
+        - employeeCode
+        - name
+        - dob
+        - gender
+        - nationality
+        - contactNo
+        - address
+        - city
+        - state
+        - country
+        - pincode
+        - designation
+        - dateOfJoining
+      properties:
+        username:
+          type: string
+          example: "ananya.mehta"
+        email:
+          type: string
+          format: email
+          example: "ananya.mehta@faculty.edu"
+        employeeCode:
+          type: string
+          example: "EMP2025001"
+        name:
+          type: string
+          example: "Dr. Ananya Mehta"
+        dob:
+          type: string
+          format: date
+          example: "1985-03-20"
+        gender:
+          type: string
+          enum: ["Male", "Female", "Other"]
+          example: "Female"
+        bloodGroup:
+          type: string
+          example: "A+"
+        nationality:
+          type: string
+          example: "Indian"
+        contactNo:
+          type: string
+          example: "919123456789"
+        alternateContactNo:
+          type: string
+          example: "919876543210"
+        address:
+          type: string
+          example: "45 Knowledge Park, Bengaluru"
+        city:
+          type: string
+          example: "Bengaluru"
+        state:
+          type: string
+          example: "Karnataka"
+        country:
+          type: string
+          example: "India"
+        pincode:
+          type: string
+          example: "560001"
+        department:
+          type: string
+          example: "Computer Science"
+        designation:
+          type: string
+          enum: ["Professor", "Associate Professor", "Assistant Professor", "Lecturer", "HOD", "Principal", "Visiting Faculty", "Teacher", "Senior Teacher"]
+          example: "Assistant Professor"
+        employmentType:
+          type: string
+          enum: ["Full Time", "Part Time", "Contract", "Visiting"]
+          example: "Full Time"
+        dateOfJoining:
+          type: string
+          format: date
+          example: "2020-07-01"
+        dateOfLeaving:
+          type: string
+          format: date
+        qualifications:
+          type: array
+          items:
+            $ref: "#/components/schemas/Qualification"
+        experience:
+          type: array
+          items:
+            $ref: "#/components/schemas/Experience"
+        totalExperienceYears:
+          type: number
+          example: 5
+        assignedSubjects:
+          type: array
+          items:
+            $ref: "#/components/schemas/AssignedSubject"
+        isClassTeacherOf:
+          type: string
+          example: "10th Class - Section D"
+        specializations:
+          type: array
+          items:
+            type: string
+          example: ["Machine Learning", "Data Structures"]
+        researchPublications:
+          type: array
+          items:
+            type: string
+          example: ["AI Journal 2023", "ML Conference 2024"]
+        salary:
+          type: number
+          example: 75000
+        panNo:
+          type: string
+          example: "ABCDE1234F"
+        aadharNo:
+          type: string
+          example: "123456789012"
+        bankAccountNo:
+          type: string
+          example: "12345678901"
+        bankIFSC:
+          type: string
+          example: "SBIN0001234"
+        remarks:
+          type: string
+          example: "Outstanding researcher"
+
+    Faculty:
+      type: object
+      properties:
+        _id:
+          type: string
+          example: "665a1b2c3d4e5f6789012345"
+        schoolId:
+          type: string
+          example: "665a1b2c3d4e5f6789012346"
+        collegeId:
+          type: string
+          example: "665a1b2c3d4e5f6789012347"
+        createdBy:
+          type: string
+          example: "665a1b2c3d4e5f6789012348"
+        userId:
+          type: string
+          example: "665a1b2c3d4e5f6789012349"
+        employeeCode:
+          type: string
+          example: "EMP2025001"
+        name:
+          type: string
+          example: "Dr. Ananya Mehta"
+        dob:
+          type: string
+          format: date
+          example: "1985-03-20"
+        gender:
+          type: string
+          example: "Female"
+        bloodGroup:
+          type: string
+          example: "A+"
+        nationality:
+          type: string
+          example: "Indian"
+        email:
+          type: string
+          format: email
+          example: "ananya.mehta@faculty.edu"
+        contactNo:
+          type: string
+          example: "919123456789"
+        alternateContactNo:
+          type: string
+          example: "919876543210"
+        address:
+          type: string
+          example: "45 Knowledge Park, Bengaluru"
+        city:
+          type: string
+          example: "Bengaluru"
+        state:
+          type: string
+          example: "Karnataka"
+        country:
+          type: string
+          example: "India"
+        pincode:
+          type: string
+          example: "560001"
+        photo:
+          type: string
+          example: "https://cloudinary.com/profile.jpg"
+        designation:
+          type: string
+          example: "Assistant Professor"
+        employmentType:
+          type: string
+          example: "Full Time"
+        dateOfJoining:
+          type: string
+          format: date
+          example: "2020-07-01"
+        dateOfLeaving:
+          type: string
+          format: date
+          example: "2025-06-30"
+        qualifications:
+          type: array
+          items:
+            $ref: "#/components/schemas/Qualification"
+        experience:
+          type: array
+          items:
+            $ref: "#/components/schemas/Experience"
+        totalExperienceYears:
+          type: number
+          example: 5
+        assignedSubjects:
+          type: array
+          items:
+            $ref: "#/components/schemas/AssignedSubject"
+        isClassTeacherOf:
+          type: string
+          example: "10th Class - Section D"
+        specializations:
+          type: array
+          items:
+            type: string
+          example: ["Machine Learning", "Data Structures"]
+        researchPublications:
+          type: array
+          items:
+            type: string
+          example: ["AI Journal 2023", "ML Conference 2024"]
+        salary:
+          type: number
+          example: 75000
+        panNo:
+          type: string
+          example: "ABCDE1234F"
+        aadharNo:
+          type: string
+          example: "123456789012"
+        bankAccountNo:
+          type: string
+          example: "12345678901"
+        bankIFSC:
+          type: string
+          example: "SBIN0001234"
+        documents:
+          type: array
+          items:
+            $ref: "#/components/schemas/FacultyDocument"
+        status:
+          type: string
+          example: "Active"
+        remarks:
+          type: string
+          example: "Outstanding researcher"
+
+paths:
+  /api/faculty:
+    get:
+      tags:
+        - Faculty
+      summary: Get All Faculty
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: List of faculty
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  results:
+                    type: integer
+                    example: 5
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Faculty"
+    post:
+      tags:
+        - Faculty
+      summary: Create Faculty
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              allOf:
+                - $ref: "#/components/schemas/CreateFacultyRequest"
+                - type: object
+                  properties:
+                    profilePhoto:
+                      type: string
+                      format: binary
+      responses:
+        "201":
+          description: Faculty created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Faculty created successfully"
+                  data:
+                    $ref: "#/components/schemas/Faculty"
+
+  /api/faculty/faculty/{id}:
+    get:
+      tags:
+        - Faculty
+      summary: Get Faculty by ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "665a1b2c3d4e5f6789012345"
+      responses:
+        "200":
+          description: Faculty details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: "#/components/schemas/Faculty"
+    patch:
+      tags:
+        - Faculty
+      summary: Update Faculty
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "665a1b2c3d4e5f6789012345"
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                  example: "ananya.mehta"
+                email:
+                  type: string
+                  example: "ananya.mehta@faculty.edu"
+                contactNo:
+                  type: string
+                  example: "919123456789"
+                designation:
+                  type: string
+                  example: "Professor"
+                profilePhoto:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: Faculty updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Faculty updated successfully"
+                  data:
+                    $ref: "#/components/schemas/Faculty"
+    delete:
+      tags:
+        - Faculty
+      summary: Delete Faculty
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "665a1b2c3d4e5f6789012345"
+      responses:
+        "200":
+          description: Faculty deleted

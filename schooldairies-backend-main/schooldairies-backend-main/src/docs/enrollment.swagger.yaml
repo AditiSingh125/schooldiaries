@@ -1,0 +1,94 @@
+components:
+  schemas:
+    CreateEnrollmentRequest:
+      type: object
+      required: [student, subject, course, section]
+      properties:
+        student:
+          type: string
+          description: User ObjectId
+          example: "665a1b2c3d4e5f6789012345"
+        subject:
+          type: string
+          description: Subject ObjectId
+          example: "665a1b2c3d4e5f6789012346"
+        course:
+          type: string
+          description: Course ObjectId
+          example: "665a1b2c3d4e5f6789012347"
+        section:
+          type: string
+          example: "A"
+
+paths:
+  /api/enrollments:
+    get:
+      tags: [Enrollments]
+      summary: Get All Enrollments
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: List of enrollments
+    post:
+      tags: [Enrollments]
+      summary: Create Enrollment
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateEnrollmentRequest"
+      responses:
+        "201":
+          description: Enrollment created
+
+  /api/enrollments/{id}:
+    get:
+      tags: [Enrollments]
+      summary: Get Enrollment by ID
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+          example: "665a1b2c3d4e5f6789012345"
+      responses:
+        "200":
+          description: Enrollment details
+    patch:
+      tags: [Enrollments]
+      summary: Update Enrollment
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+          example: "665a1b2c3d4e5f6789012345"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                section:
+                  type: string
+                  example: "B"
+      responses:
+        "200":
+          description: Enrollment updated
+    delete:
+      tags: [Enrollments]
+      summary: Delete Enrollment
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+          example: "665a1b2c3d4e5f6789012345"
+      responses:
+        "200":
+          description: Enrollment deleted

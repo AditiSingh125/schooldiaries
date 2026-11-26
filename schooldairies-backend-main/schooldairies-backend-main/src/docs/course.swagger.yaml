@@ -1,0 +1,338 @@
+components:
+  schemas:
+    SubjectInCourse:
+      type: object
+      required: [name, code]
+      properties:
+        name:
+          type: string
+          example: "Data Structures"
+        code:
+          type: string
+          example: "CS201"
+        credits:
+          type: number
+          example: 4
+        semester:
+          type: integer
+          example: 3
+        isElective:
+          type: boolean
+          example: false
+
+    FeeComponent:
+      type: object
+      required: [name, amount]
+      properties:
+        name:
+          type: string
+          example: "Tuition Fee"
+        amount:
+          type: number
+          example: 50000
+        frequency:
+          type: string
+          enum: ["One Time", "Yearly", "Semester Wise", "Monthly"]
+          example: "Yearly"
+        semester:
+          type: integer
+          example: 1
+        isOptional:
+          type: boolean
+          example: false
+        isRefundable:
+          type: boolean
+          example: false
+        description:
+          type: string
+          example: "Annual tuition fee"
+
+    SemesterFee:
+      type: object
+      required: [semester, totalFee]
+      properties:
+        semester:
+          type: integer
+          example: 1
+        feeComponents:
+          type: array
+          items:
+            $ref: "#/components/schemas/FeeComponent"
+        totalFee:
+          type: number
+          example: 75000
+
+    CreateCourseRequest:
+      type: object
+      required:
+        - courseName
+        - courseCode
+        - level
+        - duration
+        - durationUnit
+        - totalSeats
+        - availableSeats
+        - academicYear
+      properties:
+        entityType:
+          type: string
+          enum: ["School", "College"]
+          example: "College"
+        entityId:
+          type: string
+          description: College or Branch ObjectId (auto-assigned from tenant context if omitted)
+          example: "665a1b2c3d4e5f6789012345"
+        courseName:
+          type: string
+          example: "B.Tech Computer Science"
+        courseCode:
+          type: string
+          example: "BTECH-CS-2026"
+        shortName:
+          type: string
+          example: "B.Tech CSE"
+        department:
+          type: string
+          example: "Computer Science & Engineering"
+        level:
+          type: string
+          enum: ["Under Graduate", "Post Graduate", "Diploma", "Certificate", "PhD", "School"]
+          example: "Under Graduate"
+        courseType:
+          type: string
+          enum: ["Full Time", "Part Time", "Distance", "Online"]
+          example: "Full Time"
+        duration:
+          type: number
+          example: 4
+        durationUnit:
+          type: string
+          enum: ["Years", "Months", "Semesters"]
+          example: "Years"
+        totalSemesters:
+          type: integer
+          example: 8
+        description:
+          type: string
+          example: "4-year undergraduate programme in Computer Science"
+        eligibilityCriteria:
+          type: string
+          example: "10+2 with PCM"
+        minimumPercentage:
+          type: number
+          example: 60
+        entranceExamRequired:
+          type: boolean
+          example: true
+        entranceExamNames:
+          type: array
+          items:
+            type: string
+          example: ["JEE Main", "JEE Advanced"]
+        totalSeats:
+          type: integer
+          example: 120
+        availableSeats:
+          type: integer
+          example: 120
+        subjects:
+          type: array
+          items:
+            $ref: "#/components/schemas/SubjectInCourse"
+        feeComponents:
+          type: array
+          items:
+            $ref: "#/components/schemas/FeeComponent"
+        semesterWiseFee:
+          type: array
+          items:
+            $ref: "#/components/schemas/SemesterFee"
+        totalCourseFee:
+          type: number
+          example: 400000
+        affiliatedUniversity:
+          type: string
+          example: "Visvesvaraya Technological University"
+        approvedBy:
+          type: array
+          items:
+            type: string
+          example: ["AICTE", "UGC"]
+        status:
+          type: string
+          enum: ["Active", "Inactive", "Upcoming", "Archived"]
+          example: "Active"
+        academicYear:
+          type: string
+          example: "2026-2027"
+        hodName:
+          type: string
+          example: "Dr. Suresh Kumar"
+        hodContactNo:
+          type: string
+          example: "9876543210"
+        hodEmail:
+          type: string
+          format: email
+          example: "suresh.hod@college.edu"
+
+    UpdateCourseRequest:
+      type: object
+      properties:
+        courseName:
+          type: string
+        courseCode:
+          type: string
+        shortName:
+          type: string
+        department:
+          type: string
+        level:
+          type: string
+          enum: ["Under Graduate", "Post Graduate", "Diploma", "Certificate", "PhD", "School"]
+        courseType:
+          type: string
+          enum: ["Full Time", "Part Time", "Distance", "Online"]
+        duration:
+          type: number
+        durationUnit:
+          type: string
+          enum: ["Years", "Months", "Semesters"]
+        totalSemesters:
+          type: integer
+        description:
+          type: string
+        totalSeats:
+          type: integer
+        availableSeats:
+          type: integer
+        status:
+          type: string
+          enum: ["Active", "Inactive", "Upcoming", "Archived"]
+        academicYear:
+          type: string
+        hodName:
+          type: string
+        hodContactNo:
+          type: string
+        hodEmail:
+          type: string
+          format: email
+
+paths:
+  /api/courses:
+    get:
+      tags: [Courses]
+      summary: Get all courses
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+          example: "Active"
+        - name: entityId
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Filter by college/branch ObjectId (Central Admin only)
+        - name: entityType
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: ["School", "College"]
+      responses:
+        "200":
+          description: List of courses
+    post:
+      tags: [Courses]
+      summary: Create a new course
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCourseRequest"
+      responses:
+        "201":
+          description: Course created successfully
+        "409":
+          description: Course with the same code already exists for this entity
+
+  /api/courses/{id}:
+    get:
+      tags: [Courses]
+      summary: Get course by ID
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+          example: "665a1b2c3d4e5f6789012345"
+      responses:
+        "200":
+          description: Course details
+        "404":
+          description: Course not found
+    patch:
+      tags: [Courses]
+      summary: Update course
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+          example: "665a1b2c3d4e5f6789012345"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateCourseRequest"
+      responses:
+        "200":
+          description: Course updated successfully
+        "404":
+          description: Course not found
+    delete:
+      tags: [Courses]
+      summary: Delete course
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+          example: "665a1b2c3d4e5f6789012345"
+      responses:
+        "200":
+          description: Course deleted successfully
+        "404":
+          description: Course not found
+
+  /api/courses/bulk:
+    post:
+      tags: [Courses]
+      summary: Bulk upload courses via Excel
+      description: |
+        Upload an Excel file with headers: courseName, courseCode, department, level, duration, durationUnit, totalSeats, availableSeats, academicYear
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                excelFile:
+                  type: string
+                  format: binary
+      responses:
+        "201":
+          description: Courses imported successfully

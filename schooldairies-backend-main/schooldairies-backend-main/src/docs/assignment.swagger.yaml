@@ -1,0 +1,402 @@
+components:
+  schemas:
+    Attachment:
+      type: object
+      properties:
+        fileName:
+          type: string
+          example: "lecture1.pdf"
+        fileUrl:
+          type: string
+          example: "https://cloudinary.com/example.pdf"
+        fileType:
+          type: string
+          example: "application/pdf"
+
+    AssignmentResponse:
+      type: object
+      properties:
+        _id:
+          type: string
+          example: "665a1b2c3d4e5f6789012345"
+        title:
+          type: string
+          example: "Midterm Programming Assignment"
+        description:
+          type: string
+          example: "Implement a basic REST API in TypeScript"
+        classId:
+          type: string
+          example: "665a1b2c3d4e5f6789012346"
+        subjectId:
+          type: string
+          example: "665a1b2c3d4e5f6789012347"
+        teacherId:
+          type: string
+          example: "665a1b2c3d4e5f6789012348"
+        dueDate:
+          type: string
+          format: date-time
+          example: "2026-08-30T23:59:59.000Z"
+        maxMarks:
+          type: number
+          example: 100
+        attachments:
+          type: array
+          items:
+            $ref: "#/components/schemas/Attachment"
+        totalSubmissions:
+          type: integer
+          example: 5
+        status:
+          type: string
+          enum: ["Active", "Closed", "Draft"]
+          example: "Active"
+        academicYear:
+          type: string
+          example: "2026-2027"
+
+    CreateAssignmentRequest:
+      type: object
+      required: [title, classId, subjectId, dueDate, maxMarks]
+      properties:
+        title:
+          type: string
+          example: "Midterm Programming Assignment"
+        description:
+          type: string
+          example: "Implement a basic REST API in TypeScript"
+        classId:
+          type: string
+          example: "665a1b2c3d4e5f6789012346"
+        subjectId:
+          type: string
+          example: "665a1b2c3d4e5f6789012347"
+        dueDate:
+          type: string
+          format: date-time
+          example: "2026-08-30T23:59:59.000Z"
+        maxMarks:
+          type: number
+          example: 100
+        attachments:
+          type: array
+          items:
+            $ref: "#/components/schemas/Attachment"
+        academicYear:
+          type: string
+          example: "2026-2027"
+
+    UpdateAssignmentRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        dueDate:
+          type: string
+          format: date-time
+        maxMarks:
+          type: number
+        status:
+          type: string
+          enum: ["Active", "Closed", "Draft"]
+
+    SubmissionResponse:
+      type: object
+      properties:
+        _id:
+          type: string
+          example: "665a1b2c3d4e5f6789012349"
+        assignmentId:
+          type: string
+          example: "665a1b2c3d4e5f6789012345"
+        studentId:
+          type: string
+          example: "665a1b2c3d4e5f6789012350"
+        submittedAt:
+          type: string
+          format: date-time
+          example: "2026-07-29T14:30:00.000Z"
+        status:
+          type: string
+          enum: ["Submitted", "Graded", "Late", "Pending"]
+          example: "Submitted"
+        attachments:
+          type: array
+          items:
+            $ref: "#/components/schemas/Attachment"
+        marksObtained:
+          type: number
+          example: 85
+        feedback:
+          type: string
+          example: "Great job on the API structure!"
+
+paths:
+  /api/assignments/upload:
+    post:
+      tags: [Assignments]
+      summary: Upload files for assignment
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                files:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+      responses:
+        "200":
+          description: Files uploaded successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean, example: true }
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Attachment"
+
+  /api/assignments/extensions:
+    get:
+      tags: [Assignments]
+      summary: Get allowed file extensions
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: List of allowed file extensions
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean, example: true }
+                  data:
+                    type: array
+                    items:
+                      type: string
+                    example: [".pdf", ".docx", ".zip", ".png", ".jpg"]
+
+  /api/assignments/assigned-classes:
+    get:
+      tags: [Assignments]
+      summary: Get classes assigned to faculty member
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: List of assigned classes and subjects
+
+  /api/assignments:
+    get:
+      tags: [Assignments]
+      summary: Get assignments created by faculty
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: List of assignments
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean, example: true }
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/AssignmentResponse"
+    post:
+      tags: [Assignments]
+      summary: Create new assignment (Faculty only)
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAssignmentRequest"
+      responses:
+        "201":
+          description: Assignment created successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssignmentResponse"
+
+  /api/assignments/{id}:
+    get:
+      tags: [Assignments]
+      summary: Get assignment details by ID
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Assignment details
+        "404":
+          description: Assignment not found
+    patch:
+      tags: [Assignments]
+      summary: Update assignment by ID (Faculty only)
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAssignmentRequest"
+      responses:
+        "200":
+          description: Assignment updated successfully
+    delete:
+      tags: [Assignments]
+      summary: Delete assignment by ID (Faculty only)
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Assignment deleted successfully
+
+  /api/assignments/{id}/submissions:
+    get:
+      tags: [Assignments]
+      summary: Get submissions for assignment (Faculty only)
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: List of student submissions
+
+  /api/assignments/{id}/override:
+    post:
+      tags: [Assignments]
+      summary: Faculty override grade or status
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [studentId, grade]
+              properties:
+                studentId: { type: string, example: "665a1b2c3d4e5f6789012350" }
+                grade: { type: string, example: "A+" }
+                remarks: { type: string, example: "Exempted due to medical reasons" }
+      responses:
+        "200":
+          description: Submission overridden successfully
+
+  /api/assignments/submissions/{submissionId}/grade:
+    patch:
+      tags: [Assignments]
+      summary: Grade a student submission (Faculty only)
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: submissionId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [marksObtained]
+              properties:
+                marksObtained: { type: number, example: 90 }
+                feedback: { type: string, example: "Excellent work." }
+      responses:
+        "200":
+          description: Submission graded successfully
+
+  /api/assignments/student/dashboard:
+    get:
+      tags: [Assignments]
+      summary: Get assignment stats dashboard (Student only)
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Dashboard stats for student
+
+  /api/assignments/student/assignments:
+    get:
+      tags: [Assignments]
+      summary: Get assignments list for logged-in student
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: List of student assignments
+
+  /api/assignments/student/assignment/{id}:
+    get:
+      tags: [Assignments]
+      summary: Get student assignment details
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Assignment detail with submission status
+
+  /api/assignments/{id}/submit:
+    post:
+      tags: [Assignments]
+      summary: Submit assignment (Student only)
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                files:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                submissionText:
+                  type: string
+                  example: "Please see attached code archive."
+      responses:
+        "201":
+          description: Assignment submitted successfully

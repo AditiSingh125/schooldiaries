@@ -1,0 +1,102 @@
+components:
+  schemas:
+    CreateNoticeRequest:
+      type: object
+      required: [title, type, date, location, description]
+      properties:
+        title:
+          type: string
+          example: "Annual Tech Fest 2025"
+        type:
+          type: string
+          enum: [event, workshop, conference, series, other]
+          example: event
+        date:
+          type: string
+          format: date-time
+          example: "2025-09-15T09:00:00.000Z"
+        location:
+          type: string
+          example: "Main Auditorium"
+        description:
+          type: string
+          example: "Join us for the annual tech fest with workshops and competitions."
+        courseName:
+          type: string
+          example: "B.Tech CSE"
+
+paths:
+  /api/notices:
+    get:
+      tags: [Notices]
+      summary: Get All Notices
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: List of notices
+    post:
+      tags: [Notices]
+      summary: Create Notice
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateNoticeRequest"
+      responses:
+        "201":
+          description: Notice created
+
+  /api/notices/{id}:
+    get:
+      tags: [Notices]
+      summary: Get Notice by ID
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+          example: "665a1b2c3d4e5f6789012345"
+      responses:
+        "200":
+          description: Notice details
+    patch:
+      tags: [Notices]
+      summary: Update Notice
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+          example: "665a1b2c3d4e5f6789012345"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  example: "Updated Tech Fest 2025"
+                description:
+                  type: string
+                  example: "Updated event details"
+      responses:
+        "200":
+          description: Notice updated
+    delete:
+      tags: [Notices]
+      summary: Delete Notice
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+          example: "665a1b2c3d4e5f6789012345"
+      responses:
+        "200":
+          description: Notice deleted

@@ -1,0 +1,42 @@
+import Joi from "joi";
+import { COLLEGE_TYPE, subscription } from "../../../lib/enums";
+
+export const collegeValidationSchema = {
+  collegeKey: Joi.string().trim().optional().allow(""),
+  collegeName: Joi.string().trim().required(),
+  collegeCode: Joi.string().trim().required(),
+  collegeType: Joi.string().valid(...Object.values(COLLEGE_TYPE)).required(),
+  affiliatedUniversity: Joi.string().trim().when("collegeType", {
+    is: "School",
+    then: Joi.optional().allow(""),
+    otherwise: Joi.required(),
+  }),
+  approvedBy: Joi.array().items(Joi.string().trim()).optional(),
+  accreditation: Joi.string().trim().optional().allow(""),
+  medium: Joi.string().trim().required(),
+  establishedYear: Joi.number().integer().required(),
+  contactPersonName: Joi.string().trim().required(),
+  designation: Joi.string().trim().required(),
+  contactNo: Joi.string().trim().required(),
+  alternateContactNo: Joi.string().trim().optional().allow(""),
+  email: Joi.string().trim().lowercase().email().required(),
+  website: Joi.string().trim().uri().optional().allow(""),
+  address: Joi.string().trim().required(),
+  city: Joi.string().trim().required(),
+  state: Joi.string().trim().required(),
+  country: Joi.string().trim().required(),
+  pincode: Joi.string().trim().required(),
+  coordinates: Joi.object({
+    lat: Joi.number().required(),
+    lng: Joi.number().required(),
+  }).required(),
+  totalStudents: Joi.number().integer().min(0).required(),
+  totalTeachers: Joi.number().integer().min(0).required(),
+  totalClasses: Joi.number().integer().min(0).required(),
+  departments: Joi.array().items(Joi.string().trim()).optional(),
+  coursesOffered: Joi.array().items(Joi.string().trim()).optional(),
+  academicYear: Joi.string().trim().required(),
+  timezone: Joi.string().trim().required(),
+  plan: Joi.string().valid(...Object.values(subscription)).required(),
+  logo: Joi.string().trim().optional().allow(""),
+};

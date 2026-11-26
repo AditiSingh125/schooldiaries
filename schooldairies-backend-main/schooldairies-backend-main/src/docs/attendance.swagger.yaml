@@ -1,0 +1,215 @@
+components:
+  schemas:
+    CreateAttendanceRequest:
+      type: object
+      required: [date]
+      properties:
+        date:
+          type: string
+          format: date
+          example: "2025-06-15"
+        isPresentAll:
+          type: boolean
+          example: false
+        attendanceData:
+          type: array
+          items:
+            type: object
+            required: [student, status]
+            properties:
+              student:
+                type: string
+                description: Student ObjectId
+                example: "665a1b2c3d4e5f6789012345"
+              status:
+                type: string
+                enum: [Present, Absent]
+                example: Present
+
+paths:
+  /api/attendance/analytics:
+    get:
+      tags: [Attendance]
+      summary: Get backend-calculated attendance analytics
+      description: Returns real attendance aggregates for overview, daily, weekly, monthly, department, course, subject, and students below 75 percent. All filters are applied server-side and scoped to the authenticated tenant.
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - { name: dateFrom, in: query, schema: { type: string, format: date } }
+        - { name: dateTo, in: query, schema: { type: string, format: date } }
+        - { name: studentId, in: query, schema: { type: string } }
+        - { name: courseId, in: query, schema: { type: string } }
+        - { name: department, in: query, schema: { type: string } }
+        - { name: section, in: query, schema: { type: string } }
+        - { name: semester, in: query, schema: { type: integer, minimum: 1 } }
+      responses:
+        "200":
+          description: Attendance analytics generated from persisted attendance records
+        "400":
+          description: Invalid tenant, date, or identifier filter
+
+  /api/attendance:
+    get:
+      tags: [Attendance]
+      summary: Get All Attendances
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: List of attendances
+
+  /api/attendance/timetableSlot/{timetableSlotId}:
+    post:
+      tags: [Attendance]
+      summary: Create Attendance for Timetable Slot
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: timetableSlotId
+          in: path
+          required: true
+          schema: { type: string }
+          example: "665a1b2c3d4e5f6789012345"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAttendanceRequest"
+      responses:
+        "201":
+          description: Attendance recorded
+
+  /api/attendance/{id}:
+    get:
+      tags: [Attendance]
+      summary: Get Attendance by ID
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+          example: "665a1b2c3d4e5f6789012345"
+      responses:
+        "200":
+          description: Attendance details
+    patch:
+      tags: [Attendance]
+      summary: Update Attendance
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+          example: "665a1b2c3d4e5f6789012345"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [Present, Absent]
+                  example: Present
+      responses:
+        "200":
+          description: Attendance updated
+    delete:
+      tags: [Attendance]
+      summary: Delete Attendance
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+          example: "665a1b2c3d4e5f6789012345"
+      responses:
+        "200":
+          description: Attendance deleted
+
+  /api/attendance/me/all:
+    get:
+      tags: [Attendance]
+      summary: Get My All Attendance (Student)
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Student attendance records
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  results:
+                    type: integer
+                    example: 2
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        _id:
+                          type: string
+                          example: "665a1b2c3d4e5f6789012349"
+                        date:
+                          type: string
+                          format: date-time
+                          example: "2026-07-03T00:00:00.000Z"
+                        status:
+                          type: string
+                          enum: [Present, Absent, Leave]
+                          example: "Present"
+                        className:
+                          type: string
+                          example: "B.Tech CSE"
+                        courseName:
+                          type: string
+                          example: "Computer Science and Engineering"
+                        semester:
+                          type: integer
+                          example: 3
+                        subjectCode:
+                          type: string
+                          example: "CS-301"
+                        subjectName:
+                          type: string
+                          example: "Database Management Systems"
+                        markedBy:
+                          type: string
+                          example: "john_doe"
+                        academicYear:
+                          type: string
+                          example: "2025-2026"
+
+  /api/attendance/me/summary:
+    get:
+      tags: [Attendance]
+      summary: Get My Attendance Summary (Student)
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Attendance summary
+
+  /api/attendance/faculty/me:
+    get:
+      tags: [Attendance]
+      summary: Get Attendances for Faculty
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Faculty attendance records
+
+  /api/attendance/report/faculty:
+    get:
+      tags: [Attendance]
+      summary: Get Attendance Report for Faculty
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Attendance report

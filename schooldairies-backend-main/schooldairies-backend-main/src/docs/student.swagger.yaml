@@ -1,0 +1,568 @@
+components:
+  schemas:
+    ParentGuardian:
+      type: object
+      required:
+        - fatherName
+        - motherName
+        - contactNo
+      properties:
+        fatherName:
+          type: string
+          example: "Mr. Sharma"
+        motherName:
+          type: string
+          example: "Mrs. Sharma"
+        guardianName:
+          type: string
+          example: "Mr. Anand"
+        guardianRelation:
+          type: string
+          example: "Uncle"
+        contactNo:
+          type: string
+          example: "919876543210"
+        alternateContactNo:
+          type: string
+          example: "919876543211"
+        email:
+          type: string
+          format: email
+          example: "sharma@parent.com"
+        occupation:
+          type: string
+          example: "Business"
+        annualIncome:
+          type: number
+          example: 500000
+
+    CreateStudentRequest:
+      type: object
+      required:
+        - username
+        - email
+        - studentCode
+        - rollNumber
+        - name
+        - dob
+        - gender
+        - nationality
+        - category
+        - address
+        - city
+        - state
+        - country
+        - pincode
+        - parentGuardian
+        - course
+        - academicYear
+        - admissionDate
+      properties:
+        username:
+          type: string
+          example: "rahul.sharma"
+        email:
+          type: string
+          format: email
+          example: "rahul.sharma@student.edu"
+        studentCode:
+          type: string
+          example: "STU-12345"
+        rollNumber:
+          type: string
+          example: "REG2025001"
+        name:
+          type: string
+          example: "Rahul Sharma"
+        dob:
+          type: string
+          format: date
+          example: "2005-06-15"
+        gender:
+          type: string
+          example: "Male"
+        bloodGroup:
+          type: string
+          example: "O+"
+        nationality:
+          type: string
+          example: "Indian"
+        religion:
+          type: string
+          example: "Hinduism"
+        category:
+          type: string
+          example: "General"
+        aadharNo:
+          type: string
+          example: "123456789012"
+        contactNo:
+          type: string
+          example: "919123456789"
+        address:
+          type: string
+          example: "12 MG Road, Bengaluru"
+        city:
+          type: string
+          example: "Bengaluru"
+        state:
+          type: string
+          example: "Karnataka"
+        country:
+          type: string
+          example: "India"
+        pincode:
+          type: string
+          example: "560001"
+        parentGuardian:
+          $ref: "#/components/schemas/ParentGuardian"
+        course:
+          type: string
+          description: Course ObjectId (Required. Student can enroll only when course exists. Enrolled course fees will be populated as pending.)
+          example: "665a1b2c3d4e5f6789012345"
+        className:
+          type: string
+          example: "10th Class"
+        section:
+          type: string
+          example: "A"
+        currentSemester:
+          type: integer
+          example: 3
+        academicYear:
+          type: string
+          example: "2024-2028"
+        hostelStatus:
+          type: string
+          example: "Day Scholar"
+        hostelRoomNo:
+          type: string
+          example: "202-B"
+        transportOpted:
+          type: boolean
+          example: false
+        transportRoute:
+          type: string
+          example: "Route 5"
+        admissionDate:
+          type: string
+          format: date
+          example: "2024-08-01"
+        remarks:
+          type: string
+          example: "Onboarded via portal"
+
+    StudentFeePayment:
+      type: object
+      properties:
+        feeComponentName:
+          type: string
+          example: "Tuition Fee"
+        amount:
+          type: number
+          example: 50000
+        frequency:
+          type: string
+          example: "Yearly"
+        semester:
+          type: integer
+          example: 1
+        amountPaid:
+          type: number
+          example: 0
+        balance:
+          type: number
+          example: 50000
+        paymentStatus:
+          type: string
+          example: "Pending"
+        dueDate:
+          type: string
+          format: date-time
+        lastPaidDate:
+          type: string
+          format: date-time
+
+    Student:
+      type: object
+      properties:
+        _id:
+          type: string
+          example: "665a1b2c3d4e5f6789012345"
+        schoolId:
+          type: string
+          example: "665a1b2c3d4e5f6789012346"
+        collegeId:
+          type: string
+          example: "665a1b2c3d4e5f6789012347"
+        studentCode:
+          type: string
+          example: "STU-12345"
+        rollNumber:
+          type: string
+          example: "REG2025001"
+        name:
+          type: string
+          example: "Rahul Sharma"
+        dob:
+          type: string
+          format: date
+          example: "2005-06-15"
+        gender:
+          type: string
+          example: "Male"
+        bloodGroup:
+          type: string
+          example: "O+"
+        nationality:
+          type: string
+          example: "Indian"
+        category:
+          type: string
+          example: "General"
+        email:
+          type: string
+          format: email
+          example: "rahul.sharma@student.edu"
+        contactNo:
+          type: string
+          example: "919123456789"
+        address:
+          type: string
+          example: "12 MG Road, Bengaluru"
+        city:
+          type: string
+          example: "Bengaluru"
+        state:
+          type: string
+          example: "Karnataka"
+        country:
+          type: string
+          example: "India"
+        pincode:
+          type: string
+          example: "560001"
+        parentGuardian:
+          $ref: "#/components/schemas/ParentGuardian"
+        course:
+          type: string
+          description: Course ObjectId
+          example: "665a1b2c3d4e5f6789012345"
+        className:
+          type: string
+          example: "10th Class"
+        section:
+          type: string
+          example: "A"
+        currentSemester:
+          type: integer
+          example: 3
+        academicYear:
+          type: string
+          example: "2024-2028"
+        hostelStatus:
+          type: string
+          example: "Day Scholar"
+        feePayments:
+          type: array
+          items:
+            $ref: "#/components/schemas/StudentFeePayment"
+        totalFeeDue:
+          type: number
+          example: 50000
+        totalFeePaid:
+          type: number
+          example: 0
+        status:
+          type: string
+          example: "Active"
+        admissionDate:
+          type: string
+          format: date
+          example: "2024-08-01"
+
+paths:
+  /api/students:
+    get:
+      tags:
+        - Students
+      summary: Get All Students
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: x-college-id
+          in: header
+          required: false
+          schema:
+            type: string
+          description: College ID for central admin context
+        - name: x-branch-id
+          in: header
+          required: false
+          schema:
+            type: string
+          description: Branch ID for central admin context
+      responses:
+        "200":
+          description: List of students
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  results:
+                    type: integer
+                    example: 10
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Student"
+    post:
+      tags:
+        - Students
+      summary: Create Student
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: x-college-id
+          in: header
+          required: false
+          schema:
+            type: string
+          description: College ID for central admin context
+        - name: x-branch-id
+          in: header
+          required: false
+          schema:
+            type: string
+          description: Branch ID for central admin context
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              allOf:
+                - $ref: "#/components/schemas/CreateStudentRequest"
+                - type: object
+                  properties:
+                    profilePhoto:
+                      type: string
+                      format: binary
+      responses:
+        "201":
+          description: Student created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Student created successfully"
+                  data:
+                    $ref: "#/components/schemas/Student"
+        "400":
+          description: Validation error
+        "401":
+          description: Unauthorized
+
+  /api/students/student/{id}:
+    get:
+      tags:
+        - Students
+      summary: Get Student by ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "665a1b2c3d4e5f6789012345"
+        - name: x-college-id
+          in: header
+          required: false
+          schema:
+            type: string
+          description: College ID for central admin context
+        - name: x-branch-id
+          in: header
+          required: false
+          schema:
+            type: string
+          description: Branch ID for central admin context
+      responses:
+        "200":
+          description: Student details retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: "#/components/schemas/Student"
+    patch:
+      tags:
+        - Students
+      summary: Update Student
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "665a1b2c3d4e5f6789012345"
+        - name: x-college-id
+          in: header
+          required: false
+          schema:
+            type: string
+          description: College ID for central admin context
+        - name: x-branch-id
+          in: header
+          required: false
+          schema:
+            type: string
+          description: Branch ID for central admin context
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                  example: "Rahul Sharma"
+                email:
+                  type: string
+                  example: "rahul.sharma@student.edu"
+                name:
+                  type: string
+                  example: "Rahul Sharma Updated"
+                dob:
+                  type: string
+                  format: date
+                  example: "2005-06-15"
+                gender:
+                  type: string
+                  example: "Male"
+                bloodGroup:
+                  type: string
+                  example: "O+"
+                contactNo:
+                  type: string
+                  example: "919123456789"
+                address:
+                  type: string
+                  example: "15 MG Road, Bengaluru"
+                section:
+                  type: string
+                  example: "B"
+                profilePhoto:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: Student updated
+    delete:
+      tags:
+        - Students
+      summary: Delete Student
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "665a1b2c3d4e5f6789012345"
+        - name: x-college-id
+          in: header
+          required: false
+          schema:
+            type: string
+          description: College ID for central admin context
+        - name: x-branch-id
+          in: header
+          required: false
+          schema:
+            type: string
+          description: Branch ID for central admin context
+      responses:
+        "200":
+          description: Student deleted
+
+  /api/students/changePassword:
+    patch:
+      tags:
+        - Students
+      summary: Change Student Password
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [oldPassword, newPassword, confirmNewPassword]
+              properties:
+                oldPassword:
+                  type: string
+                  example: "Student@1234"
+                newPassword:
+                  type: string
+                  example: "NewPass@1234"
+                confirmNewPassword:
+                  type: string
+                  example: "NewPass@1234"
+      responses:
+        "200":
+          description: Password changed
+
+  /api/students/bulk:
+    post:
+      tags:
+        - Students
+      summary: Bulk Upload Students (Excel)
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: x-college-id
+          in: header
+          required: false
+          schema:
+            type: string
+          description: College ID for central admin context
+        - name: x-branch-id
+          in: header
+          required: false
+          schema:
+            type: string
+          description: Branch ID for central admin context
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                excelFile:
+                  type: string
+                  format: binary
+      responses:
+        "201":
+          description: Students imported

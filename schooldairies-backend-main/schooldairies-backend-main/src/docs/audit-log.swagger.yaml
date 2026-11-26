@@ -1,0 +1,88 @@
+components:
+  schemas:
+    AuditLog:
+      type: object
+      properties:
+        _id:
+          type: string
+          example: "665a1b2c3d4e5f6789012352"
+        action:
+          type: string
+          example: "LOGIN"
+        details:
+          type: string
+          example: "User logged in successfully"
+        userId:
+          type: string
+          example: "665a1b2c3d4e5f6789012350"
+        username:
+          type: string
+          example: "john_doe"
+        role:
+          type: string
+          example: "student"
+        ipAddress:
+          type: string
+          example: "127.0.0.1"
+        userAgent:
+          type: string
+          example: "Mozilla/5.0..."
+        institutionId:
+          type: string
+          example: "665a1b2c3d4e5f6789012344"
+        branchId:
+          type: string
+          example: "665a1b2c3d4e5f6789012345"
+        createdAt:
+          type: string
+          format: date-time
+
+paths:
+  /api/audit-logs:
+    get:
+      tags: [Audit Logs]
+      summary: Get all audit logs
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: action
+          in: query
+          required: false
+          schema: { type: string }
+        - name: role
+          in: query
+          required: false
+          schema: { type: string }
+      responses:
+        "200":
+          description: List of audit logs
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean, example: true }
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/AuditLog"
+    post:
+      tags: [Audit Logs]
+      summary: Manually record an audit log entry
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action, details]
+              properties:
+                action:
+                  type: string
+                  example: "CUSTOM_EVENT"
+                details:
+                  type: string
+                  example: "Custom action logged by client application"
+      responses:
+        "201":
+          description: Audit log created successfully
